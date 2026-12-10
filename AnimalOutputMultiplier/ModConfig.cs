@@ -5,8 +5,6 @@ public class ModConfig
 {
     public int Multiplier { get; set; } = 2;
 
-    public bool PreserveQuality { get; set; } = true;
-
     public bool EnableDebugLogging { get; set; } = false;
 
     public int GetSafeMultiplier()
