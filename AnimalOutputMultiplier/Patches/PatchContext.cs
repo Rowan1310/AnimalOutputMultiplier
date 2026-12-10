@@ -11,8 +11,8 @@ internal static class PatchContext
     {
         internal readonly FarmAnimal Animal;
         internal readonly List<GameLocation> Locations;
-        internal readonly HashSet<Object> ExistingObjects;
-        internal readonly HashSet<Object> ProcessedObjects;
+        internal readonly HashSet<StardewValley.Object> ExistingObjects;
+        internal readonly HashSet<StardewValley.Object> ProcessedObjects;
 
         internal ProductionContext(
             FarmAnimal animal,
@@ -22,17 +22,17 @@ internal static class PatchContext
             Animal = animal;
             Locations = locations.Distinct().ToList();
 
-            ExistingObjects = new HashSet<Object>(
+            ExistingObjects = new HashSet<StardewValley.Object>(
                 ReferenceEqualityComparer.Instance
             );
 
-            ProcessedObjects = new HashSet<Object>(
+            ProcessedObjects = new HashSet<StardewValley.Object>(
                 ReferenceEqualityComparer.Instance
             );
 
             foreach (GameLocation location in Locations)
             {
-                foreach (Object item in location.objects.Values)
+                foreach (StardewValley.Object item in location.objects.Values)
                     ExistingObjects.Add(item);
             }
         }
@@ -80,7 +80,7 @@ internal static class PatchContext
 
             foreach (GameLocation location in context.Locations)
             {
-                foreach (Object item in location.objects.Values.ToArray())
+                foreach (StardewValley.Object item in location.objects.Values.ToArray())
                 {
                     if (context.ExistingObjects.Contains(item))
                         continue;
