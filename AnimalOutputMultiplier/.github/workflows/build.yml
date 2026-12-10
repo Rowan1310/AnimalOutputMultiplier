@@ -1,0 +1,40 @@
+
+name: Build AnimalOutputMultiplier
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore AnimalOutputMultiplier/AnimalOutputMultiplier.csproj
+
+      - name: Build project
+        run: dotnet build AnimalOutputMultiplier/AnimalOutputMultiplier.csproj --configuration Release --no-restore -p:GamePath="${{ github.workspace }}/game-libs"
+
+      - name: Package mod
+        run: |
+          mkdir -p release/AnimalOutputMultiplier
+          cp AnimalOutputMultiplier/bin/Release/net9.0/AnimalOutputMultiplier.dll release/AnimalOutputMultiplier/
+          cp AnimalOutputMultiplier/manifest.json release/AnimalOutputMultiplier/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnimalOutputMultiplier-Android
+          path: release/AnimalOutputMultiplier/
