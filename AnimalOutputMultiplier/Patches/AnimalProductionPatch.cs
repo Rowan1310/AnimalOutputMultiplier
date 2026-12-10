@@ -1,6 +1,7 @@
 
 using HarmonyLib;
 using StardewValley;
+using SObject = StardewValley.Object;
 
 namespace AnimalOutputMultiplier.Patches;
 
@@ -14,8 +15,7 @@ internal static class AnimalProductionPatch
     {
         PatchContext.Begin(__instance, environment);
 
-        // Convert pending products from an older save/mod version
-        // into ground drops instead of leaving them ready for tools.
+        // Convert pending products into ground drops.
         string? pendingProduce = __instance.currentProduce.Value;
 
         if (string.IsNullOrWhiteSpace(pendingProduce))
@@ -27,8 +27,8 @@ internal static class AnimalProductionPatch
                 ? pendingProduce
                 : "(O)" + pendingProduce;
 
-            Object product =
-                ItemRegistry.Create<Object>(qualifiedId);
+            SObject product =
+                ItemRegistry.Create<SObject>(qualifiedId);
 
             product.Quality = __instance.produceQuality.Value;
             product.CanBeSetDown = false;
