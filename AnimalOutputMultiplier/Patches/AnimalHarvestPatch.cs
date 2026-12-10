@@ -1,4 +1,6 @@
 
+using System;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
@@ -12,26 +14,46 @@ internal static class AnimalHarvestPatch
 {
     private static MethodBase TargetMethod()
     {
-        return AccessTools.Method(
-            typeof(Utility),
-            "spawnObjectAround",
-            new[]
+        MethodInfo? method = typeof(Utility)
+            .GetMethods(
+                BindingFlags.Public |
+                BindingFlags.NonPublic |
+                BindingFlags.Static
+            )
+            .FirstOrDefault(method =>
             {
-                typeof(Vector2),
-                typeof(StardewValley.Object),
-                typeof(GameLocation)
-            }
-        )!;
+                if (method.Name != "spawnObjectAround")
+                    return false;
+
+                ParameterInfo[] parameters = method.GetParameters();
+
+                return parameters.Length >= 3
+                    && parameters[0].ParameterType == typeof(Vector2)
+                    && parameters[1].ParameterType
+                        .IsAssignableFrom(typeof(StardewValley.Object))
+                    && parameters[2].ParameterType == typeof(GameLocation);
+            });
+
+        if (method == null)
+        {
+            throw new MissingMethodException(
+                "Could not find a compatible Utility.spawnObjectAround method."
+            );
+        }
+
+        return method;
     }
 
-    private static void Prefix(
-        ref StardewValley.Object __1
-    )
+    private static void Prefix(object[] __args)
     {
         if (PatchContext.ActiveAnimal == null)
             return;
 
-        PatchContext.Multiply(__1);
+        if (__args.Length < 2)
+            return;
+
+        if (__args[1] is StardewValley.Object product)
+            PatchContext.Multiply(product);
     }
 }
 
@@ -40,11 +62,20 @@ internal static class PreventAutoGrabberStoragePatch
 {
     private static MethodBase TargetMethod()
     {
-        return AccessTools.Method(
+        MethodInfo? method = AccessTools.Method(
             typeof(Chest),
             "addItem",
             new[] { typeof(Item) }
-        )!;
+        );
+
+        if (method == null)
+        {
+            throw new MissingMethodException(
+                "Could not find Chest.addItem(Item)."
+            );
+        }
+
+        return method;
     }
 
     private static bool Prefix(
@@ -57,15 +88,12 @@ internal static class PreventAutoGrabberStoragePatch
         if (animal == null)
             return true;
 
-        // Only block storage during overnight animal production.
         if (animal.GetHarvestType()
             != StardewValley.GameData.FarmAnimals.FarmAnimalHarvestType.DropOvernight)
         {
             return true;
         }
 
-        // Returning the item as the remainder makes vanilla
-        // continue to its ground-drop code.
         __result = item;
         return false;
     }
