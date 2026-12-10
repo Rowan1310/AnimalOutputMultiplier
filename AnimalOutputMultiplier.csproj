@@ -20,8 +20,8 @@
       <Private>false</Private>
     </Reference>
 
-    <Reference Include="Stardew Valley.GameData">
-      <HintPath>$(GamePath)/Stardew Valley.GameData.dll</HintPath>
+    <Reference Include="StardewValley.GameData">
+      <HintPath>$(GamePath)/StardewValley.GameData.dll</HintPath>
       <Private>false</Private>
     </Reference>
 
