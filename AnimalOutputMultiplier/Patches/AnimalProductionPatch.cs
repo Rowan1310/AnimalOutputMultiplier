@@ -1,76 +1,67 @@
 
 using HarmonyLib;
 using StardewValley;
-using StardewValley.GameData.FarmAnimals;
 
 namespace AnimalOutputMultiplier.Patches;
 
-[HarmonyPatch(typeof(FarmAnimal), "dayUpdate")]
+[HarmonyPatch(typeof(FarmAnimal), nameof(FarmAnimal.dayUpdate))]
 internal static class AnimalProductionPatch
 {
-    private static void Prefix(FarmAnimal __instance)
-    {
-        PatchContext.ActiveAnimal = __instance;
-    }
-
-    private static void Postfix(
+    private static void Prefix(
         FarmAnimal __instance,
         GameLocation environment
     )
     {
-        // Animals normally harvested with tools are converted
-        // into ground drops after their daily production.
-        if (__instance.GetHarvestType()
-            != FarmAnimalHarvestType.HarvestWithTool)
-        {
-            return;
-        }
+        PatchContext.Begin(__instance, environment);
 
-        string? produceId = __instance.currentProduce.Value;
+        // Convert pending products from an older save/mod version
+        // into ground drops instead of leaving them ready for tools.
+        string? pendingProduce = __instance.currentProduce.Value;
 
-        if (string.IsNullOrWhiteSpace(produceId))
+        if (string.IsNullOrWhiteSpace(pendingProduce))
             return;
 
         try
         {
-            string qualifiedId = produceId.StartsWith("(O)")
-                ? produceId
-                : "(O)" + produceId;
+            string qualifiedId = pendingProduce.StartsWith("(O)")
+                ? pendingProduce
+                : "(O)" + pendingProduce;
 
-            StardewValley.Object product =
-                ItemRegistry.Create<StardewValley.Object>(qualifiedId);
+            Object product =
+                ItemRegistry.Create<Object>(qualifiedId);
 
             product.Quality = __instance.produceQuality.Value;
+            product.CanBeSetDown = false;
 
-            Utility.spawnObjectAround(
+            GameLocation target =
+                __instance.currentLocation ?? environment;
+
+            if (Utility.spawnObjectAround(
                 __instance.Tile,
                 product,
-                environment
-            );
-
-            // Clear the pending harvest so it cannot be collected again.
-            __instance.currentProduce.Value = null;
-
-            if (ModEntry.Instance.Config.EnableDebugLogging)
+                target
+            ))
             {
-                ModEntry.Instance.Monitor.Log(
-                    $"Dropped tool-harvest product {qualifiedId} from {__instance.type.Value}.",
-                    StardewModdingAPI.LogLevel.Debug
-                );
+                __instance.currentProduce.Value = null;
             }
         }
         catch (Exception ex)
         {
             ModEntry.Instance.Monitor.Log(
-                $"Failed to drop tool-harvest product: {ex}",
+                $"Failed to convert pending animal product: {ex}",
                 StardewModdingAPI.LogLevel.Error
             );
         }
     }
 
+    private static void Postfix()
+    {
+        PatchContext.Complete();
+    }
+
     private static Exception? Finalizer(Exception? __exception)
     {
-        PatchContext.ActiveAnimal = null;
+        PatchContext.Clear();
         return __exception;
     }
 }
