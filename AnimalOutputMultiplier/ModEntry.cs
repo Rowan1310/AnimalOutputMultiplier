@@ -20,6 +20,7 @@ public sealed class ModEntry : Mod
 
         Config = helper.ReadConfig<ModConfig>();
         Config.Multiplier = Config.GetSafeMultiplier();
+
         helper.WriteConfig(Config);
 
         helper.Events.Content.AssetRequested += OnAssetRequested;
@@ -46,38 +47,35 @@ public sealed class ModEntry : Mod
         if (!e.NameWithoutLocale.IsEquivalentTo("Data/FarmAnimals"))
             return;
 
-        e.Edit(
-            asset =>
+        e.Edit(asset =>
+        {
+            var animals = asset
+                .AsDictionary<
+                    string,
+                    StardewValley.GameData.FarmAnimals.FarmAnimalData
+                >()
+                .Data;
+
+            int changed = 0;
+
+            foreach (var entry in animals)
             {
-                var animals = asset
-                    .AsDictionary<
-                        string,
-                        StardewValley.GameData.FarmAnimals.FarmAnimalData
-                    >()
-                    .Data;
+                var data = entry.Value;
 
-                int changed = 0;
-
-                foreach (var entry in animals)
+                if (data.HarvestType
+                    != StardewValley.GameData.FarmAnimals.FarmAnimalHarvestType.DropOvernight)
                 {
-                    var data = entry.Value;
+                    data.HarvestType =
+                        StardewValley.GameData.FarmAnimals.FarmAnimalHarvestType.DropOvernight;
 
-                    if (data.HarvestType
-                        != StardewValley.GameData.FarmAnimals.FarmAnimalHarvestType.DropOvernight)
-                    {
-                        data.HarvestType =
-                            StardewValley.GameData.FarmAnimals.FarmAnimalHarvestType.DropOvernight;
-
-                        changed++;
-                    }
+                    changed++;
                 }
+            }
 
-                Monitor.Log(
-                    $"Converted {changed} animal types to DropOvernight.",
-                    LogLevel.Debug
-                );
-            },
-            StardewModdingAPI.AssetEditPriority.Late
-        );
+            Monitor.Log(
+                $"Converted {changed} animal types to DropOvernight.",
+                LogLevel.Debug
+            );
+        });
     }
 }
