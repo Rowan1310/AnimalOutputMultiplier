@@ -1,0 +1,10 @@
+
+{
+  "Name": "Animal Output Multiplier",
+  "Author": "Rowan1310",
+  "Version": "1.0.0",
+  "Description": "Multiplies products produced by farm animals.",
+  "UniqueID": "Rowan1310.AnimalOutputMultiplier",
+  "EntryDll": "AnimalOutputMultiplier.dll",
+  "MinimumApiVersion": "4.0.0"
+}
