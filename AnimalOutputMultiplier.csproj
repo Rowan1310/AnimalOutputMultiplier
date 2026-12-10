@@ -1,10 +1,12 @@
 
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <GamePath Condition="'$(GamePath)' == ''">$(MSBuildThisFileDirectory)..\game-libs</GamePath>
+
+    <GamePath Condition="'$(GamePath)' == ''">$(MSBuildThisFileDirectory)game-libs</GamePath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -12,17 +14,26 @@
       <HintPath>$(GamePath)/StardewModdingAPI.dll</HintPath>
       <Private>false</Private>
     </Reference>
+
     <Reference Include="Stardew Valley">
       <HintPath>$(GamePath)/Stardew Valley.dll</HintPath>
       <Private>false</Private>
     </Reference>
+
+    <Reference Include="Stardew Valley.GameData">
+      <HintPath>$(GamePath)/Stardew Valley.GameData.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
     <Reference Include="0Harmony">
       <HintPath>$(GamePath)/0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
+
     <Reference Include="MonoGame.Framework">
       <HintPath>$(GamePath)/MonoGame.Framework.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+
 </Project>
