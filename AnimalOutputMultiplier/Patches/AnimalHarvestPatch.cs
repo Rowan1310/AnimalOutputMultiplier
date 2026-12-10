@@ -1,49 +1,25 @@
 
-using System.Reflection;
 using HarmonyLib;
 using StardewValley;
 using StardewValley.Objects;
 
 namespace AnimalOutputMultiplier.Patches;
 
-[HarmonyPatch]
-internal static class PreventAutoGrabberStoragePatch
+[HarmonyPatch(typeof(Chest), nameof(Chest.addItem))]
+internal static class PreventAnimalAutoGrabberStoragePatch
 {
-    private static MethodBase TargetMethod()
-    {
-        MethodBase? method = AccessTools.Method(
-            typeof(Chest),
-            "addItem",
-            new[] { typeof(Item) }
-        );
-
-        if (method == null)
-        {
-            throw new MissingMethodException(
-                "Could not find Chest.addItem(Item)."
-            );
-        }
-
-        return method;
-    }
-
     private static bool Prefix(
         Item item,
         ref Item? __result
     )
     {
-        FarmAnimal? animal = PatchContext.ActiveAnimal;
-
-        if (animal == null)
+        if (!PatchContext.IsActive)
             return true;
 
-        if (animal.GetHarvestType()
-            != StardewValley.GameData.FarmAnimals.FarmAnimalHarvestType.DropOvernight)
-        {
-            return true;
-        }
-
+        // Return the item to vanilla so it can be dropped
+        // on the ground instead of being stored in the chest.
         __result = item;
+
         return false;
     }
 }
